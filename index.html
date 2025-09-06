@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- Firebase SDK -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PahadiHaat - Uttarakhand's Local Products Marketplace</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --secondary: #7cb342;
+            --accent: #ff9800;
+            --light: #f1f8e9;
+            --dark: #1b5e20;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8f9fa; color: #333; }
+        .navbar { background-color: var(--primary); }
+        .hero-section {
+            background: linear-gradient(rgba(0,0,0,.6), rgba(0,0,0,.6)), url('https://images.unsplash.com/photo-1581579437189-64af9b869729?auto=format&fit=crop&w=1200&q=80'); background-size: cover; background-position: center; color: white; padding: 90px 0; text-align: center;
+        }
+        .section-title { color: var(--dark); position: relative; padding-bottom: 15px; margin-bottom: 30px; text-align: center;}
+        .section-title:after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 80px; height: 3px; background-color: var(--accent);}
+        .filter-bar { margin-bottom:20px; }
+        .product-card { transition: transform 0.3s, box-shadow 0.3s; border:none; border-radius:10px; overflow:hidden; margin-bottom:20px; height:100%; }
+        .product-card:hover { transform: translateY(-4px); box-shadow: 0 8px 16px rgba(0,0,0,0.09);}
+        .product-img { height:190px; object-fit:cover; background:#f8f9fa; }
+        .category-badge { position:absolute; top:10px; right:10px; background:var(--accent); color:white; padding:4px 11px; border-radius:20px; font-size:.82rem;}
+        .order-btn, .contact-btn { width:100%; }
+        .modal-content { border-radius:13px; overflow:hidden;}
+        .modal-header { background-color:var(--primary); color:white;}
+        .product-upload { background:var(--light); border-radius:6px; padding:8px;}
+        .contact-form { background:white; border-radius:10px; padding:28px; box-shadow: 0 5px 15px rgba(0,0,0,0.05);}
+        .footer { background:var(--dark); color:white; padding:40px 0 20px;}
+        .social-icon { color:white; font-size:1.4rem; margin-right:14px;}
+        .social-icon:hover { color:var(--accent);}
+        .alert-success { margin-top:12px;}
+        @media (max-width: 576px) {
+            .hero-section { padding:50px 0;}
+            .product-img{height:135px;}
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" href="#"><i class="fas fa-mountain me-2"></i> PahadiHaat</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link active" href="#">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="#products">Products</a></li>
+                <li class="nav-item"><a class="nav-link" href="about.html">About Us</a></li>
+                <li class="nav-item"><a class="nav-link" href="#how-it-works">How It Works</a></li>
+                <li class="nav-item"><a class="nav-link" href="#sell">Sell</a></li>
+                <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+                <li class="nav-item"><a class="btn btn-outline-light ms-2" href="#" data-bs-toggle="modal" data-bs-target="#loginModal">Login</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <h1 class="display-4 fw-bold mb-3">Connecting Uttarakhand's Villages to You</h1>
+        <p class="lead mb-4">Discover authentic homemade products directly from the heart of the Himalayas</p>
+        <a href="#products" class="btn btn-lg btn-warning me-2">Shop Now</a>
+        <a href="#sell" class="btn btn-lg btn-outline-light" data-bs-toggle="modal" data-bs-target="#registerModal">Become a Seller</a>
+    </div>
+</section>
+
+<!-- Product Catalog Section -->
+<section id="products" class="py-5">
+    <div class="container">
+        <h2 class="section-title">Featured Products</h2>
+        <!-- Filter/Search Bar -->
+        <div class="filter-bar row mb-3">
+            <div class="col-sm-6 mb-2">
+                <input type="text" id="searchBar" class="form-control" placeholder="Search products, e.g. honey, ghee, spices">
+            </div>
+            <div class="col-sm-6 mb-2">
+                <select id="categoryBar" class="form-select">
+                    <option value="">All Categories</option>
+                    <option value="Paneer">Paneer</option>
+                    <option value="Honey">Honey</option>
+                    <option value="Ghee">Ghee</option>
+                    <option value="Spices">Spices</option>
+                    <option value="Milk Products">Milk Products</option>
+                    <option value="Pickles">Pickles</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+        </div>
+        <!-- Products Grid -->
+        <div class="row" id="productList">
+            <!-- Products will be dynamically loaded here -->
+        </div>
+        <div class="text-center mt-4">
+            <a href="#" class="btn btn-outline-primary">View All Products</a>
+        </div>
+    </div>
+</section>
+
+<!-- Order Modal -->
+<div class="modal fade" id="orderModal" tabindex="-1" aria-labelledby="orderModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content product-upload">
+            <div class="modal-header">
+                <h5 class="modal-title" id="orderModalLabel">Order Request</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="orderForm">
+                    <input type="hidden" id="orderProductName">
+                    <div class="mb-3">
+                        <label class="form-label">Your Name *</label>
+                        <input type="text" class="form-control" id="orderName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phone Number *</label>
+                        <input type="tel" class="form-control" id="orderPhone" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="orderEmail">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Order Message</label>
+                        <textarea class="form-control" id="orderMessage" rows="2"></textarea>
+                        <div class="form-text">E.g. Quantity, delivery address, preferred contact time, etc.</div>
+                    </div>
+                    <button type="submit" class="btn btn-warning w-100">Send Order Request</button>
+                </form>
+                <div class="alert alert-success mt-3" id="orderSuccess" style="display:none;">
+                    <i class="fas fa-check-circle me-1"></i> Order request sent to seller!
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- How It Works -->
+<section id="how-it-works" class="py-5 bg-light">
+    <div class="container">
+        <h2 class="section-title">How PahadiHaat Works</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="how-it-works-step">
+                    <div class="step-number">1</div>
+                    <h4>Villagers List Products</h4>
+                    <p>Local producers create listings with photos and details of homemade products.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="how-it-works-step">
+                    <div class="step-number">2</div>
+                    <h4>Buyers Browse & Connect</h4>
+                    <p>Customers browse products and initiate contact/order requests via the platform.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="how-it-works-step">
+                    <div class="step-number">3</div>
+                    <h4>Secure Communication</h4>
+                    <p>Buyers and sellers connect without sharing personal details until both agree.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Sell Products -->
+<section id="sell" class="py-5">
+    <div class="container">
+        <h2 class="section-title">Sell Your Products</h2>
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <img src="https://images.unsplash.com/photo-1560472355-536de3962603?auto=format&fit=crop&w=800&q=80" alt="Village Producer" class="img-fluid rounded">
+            </div>
+            <div class="col-lg-6">
+                <div class="ps-lg-4 mt-4 mt-lg-0">
+                    <h3 class="mb-4">Reach Customers Across Uttarakhand</h3>
+                    <div class="d-flex mb-3"><div class="me-4"><i class="fas fa-upload feature-icon"></i></div><div><h5>Easy Listing Process</h5><p>Create product listings with photos and details.</p></div></div>
+                    <div class="d-flex mb-3"><div class="me-4"><i class="fas fa-shield-alt feature-icon"></i></div><div><h5>Privacy Protection</h5><p>Contact info hidden until you agree to share.</p></div></div>
+                    <div class="d-flex mb-3"><div class="me-4"><i class="fas fa-video feature-icon"></i></div><div><h5>Share Videos</h5><p>Show your products & process with short videos.</p></div></div>
+                    <div class="d-flex mb-3"><div class="me-4"><i class="fas fa-rupee-sign feature-icon"></i></div><div><h5>No Commission Fees</h5><p>Connect directly; no platform charges.</p></div></div>
+                    <a href="#" class="btn btn-primary mt-3" data-bs-toggle="modal" data-bs-target="#registerModal">Register as Seller</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Seller Registration Modal -->
+<div class="modal fade" id="registerModal" tabindex="-1" aria-labelledby="registerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content product-upload">
+            <div class="modal-header">
+                <h5 class="modal-title" id="registerModalLabel">Register as a Seller</h5>
+                <button type="button" class="btn-close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="sellerRegistrationForm">
+                    <div class="mb-3"><label for="fullName" class="form-label fw-semibold">Full Name *</label>
+                        <input type="text" class="form-control" id="fullName" required>
+                    </div>
+                    <div class="mb-3"><label for="phone" class="form-label fw-semibold">Phone Number *</label>
+                        <input type="tel" class="form-control" id="phone" required>
+                    </div>
+                    <div class="mb-3"><label for="email" class="form-label fw-semibold">Email Address</label>
+                        <input type="email" class="form-control" id="email"></div>
+                    <div class="mb-3 product-upload">
+                        <label class="form-label fw-semibold">Product Images (optional)</label>
+                        <input type="file" id="productImages" accept="image/*" multiple class="form-control">
+                        <div class="form-text">Upload photos of your products</div>
+                    </div>
+                    <div class="location-section mb-3">
+                        <h6 class="modal-section-title">Your Location Details</h6>
+                        <div class="mb-2"><label for="district" class="form-label">District *</label>
+                            <select class="form-select" id="district" required>
+                                <option value="" selected disabled>Select District</option>
+                                <option value="almora">Almora</option>
+                                <option value="bageshwar">Bageshwar</option>
+                                <option value="chamoli">Chamoli</option>
+                                <option value="champawat">Champawat</option>
+                                <option value="dehradun">Dehradun</option>
+                                <option value="haridwar">Haridwar</option>
+                                <option value="nainital">Nainital</option>
+                                <option value="pauri">Pauri Garhwal</option>
+                                <option value="pithoragarh">Pithoragarh</option>
+                                <option value="rudraprayag">Rudraprayag</option>
+                                <option value="tehri">Tehri Garhwal</option>
+                                <option value="udhamsinghnagar">Udham Singh Nagar</option>
+                                <option value="uttarkashi">Uttarkashi</option>
+                                <option value="other">Other (please specify)</option>
+                            </select>
+                        </div>
+                        <div class="mb-2" id="otherDistrictContainer" style="display: none;">
+                            <label for="otherDistrict" class="form-label">Specify District</label>
+                            <input type="text" class="form-control" id="otherDistrict">
+                        </div>
+                        <div class="mb-2"><label for="tehsil" class="form-label">Tehsil/Block *</label>
+                            <select class="form-select" id="tehsil" disabled required>
+                                <option value="" selected disabled>First select District</option>
+                            </select>
+                        </div>
+                        <div class="mb-2" id="otherTehsilContainer" style="display: none;">
+                            <label for="otherTehsil" class="form-label">Specify Tehsil/Block</label>
+                            <input type="text" class="form-control" id="otherTehsil">
+                        </div>
+                        <div class="mb-2"><label for="village" class="form-label">Village *</label>
+                            <select class="form-select" id="village" disabled required>
+                                <option value="" selected disabled>First select Tehsil</option>
+                            </select>
+                        </div>
+                        <div class="mb-2" id="manualVillageContainer" style="display: none;">
+                            <label for="manualVillage" class="form-label">Enter Village Name *</label>
+                            <input type="text" class="form-control" id="manualVillage">
+                        </div>
+                        <div class="mb-2"><label for="pincode" class="form-label">PIN Code</label>
+                            <input type="text" class="form-control" id="pincode">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Products You Want to Sell *</label>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="form-check"><input class="form-check-input" type="checkbox" value="Paneer" id="productPaneer"><label class="form-check-label" for="productPaneer">Paneer</label></div>
+                                <div class="form-check"><input class="form-check-input" type="checkbox" value="Ghee" id="productGhee"><label class="form-check-label" for="productGhee">Ghee</label></div>
+                                <div class="form-check"><input class="form-check-input" type="checkbox" value="Honey" id="productHoney"><label class="form-check-label" for="productHoney">Honey</label></div>
+                                <div class="form-check"><input class="form-check-input" type="checkbox" value="Milk Products" id="productMilk"><label class="form-check-label" for="productMilk">Milk Products</label></div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-check"><input class="form-check-input" type="checkbox" value="Spices" id="productSpices"><label class="form-check-label" for="productSpices">Spices</label></div>
+                                <div class="form-check"><input class="form-check-input" type="checkbox" value="Pickles" id="productPickles"><label class="form-check-label" for="productPickles">Pickles</label></div>
+                                <div class="form-check"><input class="form-check-input" type="checkbox" value="Other" id="productOther"><label class="form-check-label" for="productOther">Other</label></div>
+                                <div class="mt-1" id="otherProductContainer" style="display: none;">
+                                    <input type="text" class="form-control form-control-sm" id="otherProduct" placeholder="Specify other products">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Would you like to share a video? *</label>
+                        <div class="form-check"><input class="form-check-input" type="radio" name="videoOption" id="videoYes" value="yes" required><label class="form-check-label" for="videoYes">Yes, I will share via WhatsApp</label></div>
+                        <div class="form-check"><input class="form-check-input" type="radio" name="videoOption" id="videoNo" value="no"><label class="form-check-label" for="videoNo">No, not now</label></div>
+                    </div>
+                    <div class="whatsapp-option">
+                        <p class="mb-1 small"><i class="fab fa-whatsapp me-1"></i> <strong>WhatsApp Video Instructions</strong></p>
+                        <p class="mb-1 small">1. Record a short video (15-30 seconds)</p>
+                        <p class="mb-1 small">2. Send to: <strong>+91 9876543210</strong></p>
+                        <p class="mb-0 small">3. Mention your name and village</p>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="terms" required>
+                        <label class="form-check-label" for="terms">I agree to the terms and conditions *</label>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Register Now</button>
+                </form>
+                <div class="alert alert-success" id="successMessage" style="display: none;">
+                    <i class="fas fa-check-circle me-2"></i> Registration success! Our team will contact you within 24 hours.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contact Form Section -->
+<section id="contact" class="py-5 bg-light">
+    <div class="container">
+        <h2 class="section-title">Contact Us</h2>
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="contact-form">
+                    <form>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="name" class="form-label">Your Name</label>
+                                <input type="text" class="form-control" id="name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">Email Address</label>
+                                <input type="email" class="form-control" id="email" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="subject" class="form-label">Subject</label>
+                            <input type="text" class="form-control" id="subject" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="message" class="form-label">Message</label>
+                            <textarea class="form-control" id="message" rows="5" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <h5><i class="fas fa-mountain me-2"></i>PahadiHaat</h5>
+                <p>Connecting Uttarakhand's rural producers with conscious consumers across India.</p>
+            </div>
+            <div class="col-md-2 mb-4">
+                <h5>Quick Links</h5>
+                <ul class="list-unstyled">
+                    <li><a href="#" class="text-white text-decoration-none">Home</a></li>
+                    <li><a href="#products" class="text-white text-decoration-none">Products</a></li>
+                    <li><a href="about.html" class="text-white text-decoration-none">About Us</a></li>
+                    <li><a href="#sell" class="text-white text-decoration-none">Sell</a></li>
+                </ul>
+            </div>
+            <div class="col-md-3 mb-4">
+                <h5>Contact Info</h5>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-map-marker-alt me-2"></i> Pithoragarh, Uttarakhand</li>
+                    <li><i class="fas fa-phone me-2"></i> +91 8886599220</li>
+                    <li><i class="fas fa-envelope me-2"></i> info@pahadihaat.com</li>
+                </ul>
+            </div>
+            <div class="col-md-3 mb-4">
+                <h5>Follow Us</h5>
+                <div class="d-flex">
+                    <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="social-icon"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+        </div>
+        <hr class="mt-0 mb-4">
+        <div class="text-center">
+            <p class="mb-0">&copy; 2025 PahadiHaat. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+<!-- Login Modal -->
+<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content product-upload">
+            <div class="modal-header">
+                <h5 class="modal-title" id="loginModalLabel">Login to Your Account</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="mb-3"><label for="loginPhone" class="form-label">Phone Number</label>
+                        <input type="tel" class="form-control" id="loginPhone" required>
+                    </div>
+                    <div class="mb-3"><label for="loginPassword" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="loginPassword" required>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="rememberMe">
+                        <label class="form-check-label" for="rememberMe">Remember me</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Login</button>
+                </form>
+                <div class="text-center mt-3">
+                    <a href="#">Forgot Password?</a> | 
+                    <a href="#" data-bs-toggle="modal" data-bs-target="#registerModal" data-bs-dismiss="modal">Register as Seller</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Required JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<script>
+/* Firebase Config: use your project details */
+const firebaseConfig = {
+    apiKey: "AIzaSyABC123DEF456ghi789jkl",
+    authDomain: "pahadihaat-6c893.firebaseapp.com",
+    projectId: "pahadihaat-6c893",
+    storageBucket: "pahadihaat-6c893.appspot.com",
+    messagingSenderId: "1234567890",
+    appId: "1:1234567890:web:abc123def456"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+/* Dynamic Product List Loading Example */
+function loadProducts() {
+    const productList = document.getElementById('productList');
+    productList.innerHTML = '';
+    db.collection("sellers").get().then(snapshot => {
+        snapshot.forEach(doc => {
+            const data = doc.data();
+            // Show for each product offered
+            (data.products || []).forEach(prod => {
+                // Product Card
+                const card = document.createElement('div');
+                card.className = 'col-md-6 col-lg-3';
+                card.innerHTML = `
+                    <div class="card product-card">
+                        <span class="category-badge">${prod}</span>
+                        <img src="${(data.productImages && data.productImages) || 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=600&q=80'}" class="card-img-top product-img" alt="${prod}">
+                        <div class="card-body">
+                            <h5 class="card-title">${prod} by ${data.fullName}</h5>
+                            <p class="text-muted">${data.village}, ${data.tehsil}, ${data.district}</p>
+                            <p class="card-text">Contact seller to know freshness, price & quantity</p>
+                            <button class="btn btn-sm btn-warning order-btn" data-bs-toggle="modal" data-bs-target="#orderModal" data-product="${prod}" data-seller="${data.fullName}" data-phone="${data.phone}">Order/Contact Seller</button>
+                        </div>
+                    </div>`;
+                productList.appendChild(card);
+            });
+        });
+    });
+}
+window.addEventListener('DOMContentLoaded', loadProducts);
+/* Product Search/Filter */
+document.getElementById('searchBar').addEventListener('input', filterProducts);
+document.getElementById('categoryBar').addEventListener('change', filterProducts);
+function filterProducts() {
+    const query = document.getElementById('searchBar').value.trim().toLowerCase();
+    const cat = document.getElementById('categoryBar').value;
+    Array.from(document.getElementById('productList').children).forEach(card => {
+        let match = true;
+        if (query && !card.innerText.toLowerCase().includes(query)) match = false;
+        if (cat && !card.innerHTML.includes(cat)) match = false;
+        card.style.display = match ? '' : 'none';
+    });
+}
+
+/* Seller Registration Handler */
+document.addEventListener('DOMContentLoaded', function() {
+    // District, Tehsil, Village dynamic selection
+    // ...same as your original code for select fields...
+
+    // Seller registration
+    const form = document.getElementById('sellerRegistrationForm');
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const products = [];
+        ['Paneer','Ghee','Honey','Milk Products','Spices','Pickles','Other'].forEach(id=>{
+          const el = document.getElementById('product'+id.replace(' ',''));
+          if(el && el.checked) products.push(id=='Other'?document.getElementById('otherProduct').value:el.value);
+        });
+        const imgs = Array.from(document.getElementById('productImages').files).map(f=>URL.createObjectURL(f));
+        const sellerData = {
+            fullName: document.getElementById('fullName').value,
+            phone: document.getElementById('phone').value,
+            email: document.getElementById('email').value,
+            district: document.getElementById('district').value,
+            tehsil: document.getElementById('tehsil').value,
+            village: document.getElementById('village').value,
+            pincode: document.getElementById('pincode').value,
+            products: products,
+            productImages: imgs,
+            videoOption: document.querySelector('input[name="videoOption"]:checked').value,
+            timestamp: new Date()
+        };
+        db.collection("sellers").add(sellerData).then(()=>{
+            document.getElementById('successMessage').style.display='block';
+            form.reset();
+        }).catch(()=>{
+            alert("Error! Please try again or contact +91 9876543210");
+        });
+    });
+
+    // Product "Other" option visibility
+    document.getElementById('productOther').addEventListener('change',function(){
+        document.getElementById('otherProductContainer').style.display=this.checked?'block':'none';
+    });
+
+    // Registration modal field show/hide (district/tehsil/village) logic — use your code
+
+    // Order modal pre-fill
+    document.getElementById('productList').addEventListener('click',function(e){
+        if(e.target.classList.contains('order-btn')){
+            document.getElementById('orderProductName').value = e.target.getAttribute('data-product');
+        }
+    });
+
+    // Order submission logic
+    document.getElementById('orderForm').addEventListener('submit',function(e){
+        e.preventDefault();
+        document.getElementById('orderSuccess').style.display='block';
+        this.reset();
+        setTimeout(()=>document.getElementById('orderModal').click(),1800);
+    });
+
+    // Contact form basic handler
+    document.querySelector('#contact form').addEventListener('submit',function(e){
+        e.preventDefault();
+        alert('Thank you for your message! We will contact you soon.');
+        this.reset();
+    });
+});
+</script>
+</body>
+</html>
